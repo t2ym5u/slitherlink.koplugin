@@ -27,6 +27,7 @@ local T               = require("ffi/util").template
 
 local ScreenBase            = lrequire_common("screen_base")
 local MenuHelper            = lrequire_common("menu_helper")
+local BoardZoom             = lrequire_common("board_zoom")
 local GenProgress           = lrequire_common("gen_progress")
 local SlitherlinkBoard      = lrequire("board")
 local SlitherlinkBoardWidget = lrequire("board_widget")
@@ -130,13 +131,25 @@ function SlitherlinkScreen:buildLayout()
     local frame_pad   = 2 * Size.padding.large
     local frame_extra = 2 * (frame_pad + Size.border.window)
     local budget_w, budget_h = self:getBoardBudget(title_bar, controls)
-    self.board_widget = SlitherlinkBoardWidget:new{
-        board        = self.board,
-        max_size     = math.min(budget_w, budget_h) - frame_extra,
-        onEdgeAction = function(kind, r, c, is_hold)
-            self:onEdgeAction(kind, r, c, is_hold)
+    local size = math.min(budget_w, budget_h) - frame_extra
+    local function makeWidget(scale)
+        return SlitherlinkBoardWidget:new{
+            board        = self.board,
+            max_size     = math.floor(size * scale),
+            onEdgeAction = function(kind, r, c, is_hold)
+                self:onEdgeAction(kind, r, c, is_hold)
+            end,
+        }
+    end
+    self.board_widget = makeWidget(1)
+    -- 15×15 and 20×20 have cells of 4-6 mm, and an edge is a thinner target.
+    BoardZoom.attach(self, self.board_widget, {
+        cell   = self.board_widget.cell,
+        build  = makeWidget,
+        locate = function(big, r, c)
+            return (c - 1) * big.cell, (r - 1) * big.cell, big.cell, big.cell
         end,
-    }
+    })
     local board_frame = FrameContainer:new{
         padding = frame_pad,
         margin  = 0,
@@ -286,6 +299,14 @@ function SlitherlinkScreen:updateStatus(msg)
     ScreenBase.updateStatus(self, status)
     -- Every move, hint, undo and reveal ends here, so the bar follows the board.
     self:refreshActionBar()
+end
+
+-- Records (game-common's puzzle_stats.lua): nil until the player solves the
+-- puzzle; a hint or the solution shown keeps it out of the
+-- records (no clock here).
+function SlitherlinkScreen:solveRecord()
+    if not self.board:isSolved() then return nil end
+    return { size = T("%1×%1", self.board.n), level = self.board.difficulty }
 end
 
 -- Showing the solution can be hidden again, so only solving it ends the round.
