@@ -189,7 +189,7 @@ function SlitherlinkScreen:onEdgeAction(kind, r, c, is_hold)
     self.last_check_result = nil
     self.plugin:saveState(self.board:serialize())
     self:_updateUndoButton()
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     if self.board:isSolved() then
         self:updateStatus(_("Congratulations! Loop complete!"))
     else
@@ -216,7 +216,7 @@ function SlitherlinkScreen:onUndo()
         self.last_check_result = nil
         self.plugin:saveState(self.board:serialize())
         self:_updateUndoButton()
-        self.board_widget:refresh()
+        self.board_widget:refresh(self)
         self:updateStatus()
     else
         self:updateStatus(msg)
@@ -227,7 +227,7 @@ function SlitherlinkScreen:onCheck()
     self.board:checkProgress()
     local ok, violations = self.board:validateClues()
     self.last_check_result = ok
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     if self.board:isSolved() then
         self:updateStatus(_("Congratulations! Loop complete!"))
     elseif ok then
@@ -239,7 +239,7 @@ end
 
 function SlitherlinkScreen:toggleSolution()
     self.board:toggleSolution()
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     if self.reveal_button then
         self.reveal_button:setText(self:getRevealButtonText(), self.reveal_button.width)
     end

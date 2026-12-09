@@ -154,9 +154,11 @@ function SlitherlinkBoardWidget:onHoldRelease(_, ges)
     return true
 end
 
-function SlitherlinkBoardWidget:refresh()
+-- `parent` is the screen: UIManager repaints top-level widgets only, so
+-- marking the board itself dirty would refresh the old pixels.
+function SlitherlinkBoardWidget:refresh(parent)
     local rect = self.paint_rect
-    UIManager:setDirty(self, function()
+    UIManager:setDirty(parent or self, function()
         return "ui", Geom:new{ x=rect.x, y=rect.y, w=rect.w, h=rect.h }
     end)
 end
@@ -167,7 +169,11 @@ function SlitherlinkBoardWidget:paintTo(bb, x, y)
 
     local n    = self.n
     local cell = self.cell
-    local lw   = self.line_w
+    -- Display setting: thick lines (game_display.lua, loaded by the screen).
+    local lineWidth = require("game_display").lineWidth
+    local lw   = lineWidth(self.line_w)
+    local xt   = lineWidth(1)               -- stroke of the crosses
+    local xo   = math.floor((xt + 1) / 2)
     local dr   = self.dot_r
     local show = self.board:isShowingSolution()
 
@@ -196,8 +202,8 @@ function SlitherlinkBoardWidget:paintTo(bb, x, y)
                 local cx2 = dotX(c) + math.floor(cell / 2)
                 local cy2 = dotY(r)
                 local cl  = self.cross_len
-                bb:paintRect(cx2 - cl, cy2 - 1, cl*2, 1, color)
-                bb:paintRect(cx2 - 1, cy2 - cl, 1, cl*2, color)
+                bb:paintRect(cx2 - cl, cy2 - xo, cl*2, xt, color)
+                bb:paintRect(cx2 - xo, cy2 - cl, xt, cl*2, color)
             end
         end
     end
@@ -221,8 +227,8 @@ function SlitherlinkBoardWidget:paintTo(bb, x, y)
                 local cx2 = dotX(c)
                 local cy2 = dotY(r) + math.floor(cell / 2)
                 local cl  = self.cross_len
-                bb:paintRect(cx2 - cl, cy2 - 1, cl*2, 1, color)
-                bb:paintRect(cx2 - 1, cy2 - cl, 1, cl*2, color)
+                bb:paintRect(cx2 - cl, cy2 - xo, cl*2, xt, color)
+                bb:paintRect(cx2 - xo, cy2 - cl, xt, cl*2, color)
             end
         end
     end

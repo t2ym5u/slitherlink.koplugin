@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.1] - 2026-12-09
+
+### Changed
+- Picks up game-common 1.25.0: board zoom with clue bands on every side,
+  board refreshes through the screen.
+- Thick grid lines from the shared Display setting (title-bar menu →
+  Display) now reach the drawn lines and the crosses. Thin grid lines draw
+  exactly as before.
+
+### Fixed
+- An edge, Undo, Check or the solution now repaints the board through the
+  screen. It marked only the board widget dirty, which KOReader does not
+  repaint (it showed only because the status line repainted the whole screen);
+  `test_refresh_spec.lua` checks it.
+
 ## [1.7.0] - 2026-12-09
 
 ### Added
